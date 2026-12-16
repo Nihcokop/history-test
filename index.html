@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 欧米の海外進出と帝国主義｜確認テスト</title>
+<style>
+:root{color-scheme:light dark;--accent:#2878d0}
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.65}
+h1{font-size:1.35rem} .muted{opacity:.7;font-size:.9rem}
+.card{border:1px solid #8886;border-radius:14px;padding:16px;margin:14px 0}
+button,select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #8888}
+button{background:var(--accent);color:white;border:0;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+label.option{display:block;padding:8px;border-radius:8px;margin:5px 0}
+label.option:hover{background:#8882}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.result{font-size:1.5rem;font-weight:700;text-align:center}
+.good{color:#20a464}.bad{color:#d65a54}
+</style>
+</head>
+<body>
+<h1>第2章「欧米の海外進出と帝国主義」確認テスト</h1>
+<p class="muted">画像の第13〜15節をもとにした4択問題です。出題数を選び、スタートしてください。</p>
+<section id="setup" class="card">
+<label for="count"><b>出題数</b></label><br>
+<select id="count"><option value="5">5問</option><option value="10">10問</option><option value="15">15問</option><option value="20" selected>20問</option></select>
+<p class="muted">選んだ数だけ、全20問からランダムに出題します。</p>
+<button id="start">テスト開始</button>
+</section>
+<main id="quiz" hidden></main>
+<script>
+const bank = [
+{q:"19世紀後半、帝国主義を正当化する考え方として広まったものは？",a:["民族自決","文明化の使命","自由貿易の原則","国民主権"],c:1,e:"支配する側が、自分たちには他者を文明化する使命があると主張した。"},
+{q:"ダーウィンの進化論から影響を受けた社会の考え方は？",a:["社会進化論","重商主義","絶対王政","社会契約説"],c:0,e:"強い集団が発展し、弱い集団が淘汰されるという考え方。"},
+{q:"1885年、フランスの政治家ジュール・フェリーが主張したことは？",a:["植民地の独立","優等人種には劣等人種を文明化する権利と義務がある","植民地支配の廃止","アジアとの平等な外交"],c:1,e:"文明化を理由に植民地支配を正当化した。"},
+{q:"「白人の責務」を発表した人物は？",a:["ジュール・フェリー","クレマンソー","ラドヤード・キップリング","ダーウィン"],c:2,e:"1899年、アメリカのフィリピン領有の時期に発表した。"},
+{q:"アメリカで奴隷制が廃止されるきっかけとなった戦争は？",a:["第一次世界大戦","南北戦争","米西戦争","クリミア戦争"],c:1,e:"1861〜65年の南北戦争後、憲法修正第13条によって奴隷制が廃止された。"},
+{q:"アメリカで中国人労働者の移民を10年間停止した法律は？",a:["排華移民法","憲法修正第13条","門戸開放政策","カンザス法"],c:0,e:"1882年に制定された中国人排斥法のこと。"},
+{q:"1898年、アフリカでイギリスとフランスが衝突した事件は？",a:["ボーア戦争","ファショダ事件","アヘン戦争","クリミア戦争"],c:1,e:"アフリカでの勢力拡大をめぐって衝突した。"},
+{q:"1904年にイギリスとフランスが結んだ協商は？",a:["三国同盟","英仏協商","日英同盟","三国協商"],c:1,e:"植民地や勢力圏をめぐる対立を調整した。"},
+{q:"19世紀末から20世紀初頭、アジアなどが列強によって組み込まれた形態として正しいものは？",a:["民主国家","植民地・保護国・租借地・勢力圏","国際連盟","独立した共和国"],c:1,e:"世界の広い地域が列強の支配や影響下に置かれた。"},
+{q:"明治政府が日本の独立を守るために進めたことは？",a:["鎖国の再開","中央集権的な国家制度の整備や近代化","植民地化の受け入れ","軍事力の縮小"],c:1,e:"欧米列強に学び、学校制度・徴兵制・近代産業・憲法などを整備した。"}
+,
+{q:"アメリカが中国に対して1899年に提唱した政策は？",a:["門戸開放政策","孤立主義","モンロー主義","保護貿易政策"],c:0,e:"国務長官ジョン・ヘイが、門戸開放・機会均等などを提唱した。"},
+{q:"アメリカが中国市場への進出で求めたことは？",a:["他国の勢力圏を認めて市場を閉ざすこと","各国に平等な商業機会を求めること","中国の領土をすべて併合すること","中国との貿易を停止すること"],c:1,e:"中国市場が特定の国に独占されず、アメリカの商品や資本も進出できることを求めた。"},
+{q:"門戸開放政策が含んでいた、アメリカの対外政策の二重基準とは？",a:["国内では民主主義を否定し、国外では支持した","自らの海外進出は進めながら、他国にも機会均等を求めた","軍事力を放棄しながら植民地を拡大した","中国との貿易を拒否しながら市場開放を求めた"],c:1,e:"中南米や太平洋で勢力を広げつつ、他国の勢力圏にも機会均等を求めた。"},
+{q:"植民地政府が整備したものとして、本文に挙げられている組み合わせは？",a:["学校・道路・鉄道・病院・公衆衛生制度","議会・選挙権・独立軍","大学・宇宙港・高速道路","工場・銀行・国際空港のみ"],c:0,e:"植民地政府は学校、道路、鉄道、病院、公衆衛生制度などを整備した。"},
+{q:"植民地で教育や行政の機会に残った問題は？",a:["現地住民が全員、政治の最終決定権を持った","人種的な格差が残った","学校制度が一切設けられなかった","欧州人が現地の言語を学ぶことを義務づけられた"],c:1,e:"教育や行政の機会にも人種的な格差が残り、最終的な決定権は宗主国が握った。"},
+{q:"ジュール・フェリーの主張に対して批判を行ったフランスの政治家は？",a:["ジョルジュ・クレマンソー","ジョン・ヘイ","ラドヤード・キップリング","チャールズ・ダーウィン"],c:0,e:"クレマンソーは人種を上下に分類し、「文明化」を理由に支配を正当化する考えを批判した。"},
+{q:"「黄禍論」とは、どのような言説か？",a:["アジアの人々や将来の軍事力・経済力を西欧文明への脅威とみなす言説","アフリカの独立を支持する言説","欧州の工業化を批判する言説","中国市場の開放を求める言説"],c:0,e:"中国や日本など東アジアの人口と将来の軍事力・経済力を、西欧文明への脅威として描いた。"},
+{q:"本文で、植民地支配に対抗する動きとして挙げられているものは？",a:["インド国民会議やエジプトのウラービー運動","ウィーン会議や神聖同盟","三国同盟や三国協商","産業革命や農業革命"],c:0,e:"インド国民会議、エジプトのウラービー運動、スーダンのマフディー運動などが挙げられている。"},
+{q:"ファショダ事件の後、イギリスとフランスはどうしたか？",a:["対立を調整し、1904年に英仏協商を結んだ","戦争を続け、フランスがインドを獲得した","同盟を解消し、外交関係を断った","アフリカから完全に撤退した"],c:0,e:"両国は対立を調整し、1904年に英仏協商を結んだ。"},
+{q:"19世紀末から20世紀初頭の世界で、列強が各地を組み込んだ形態は？",a:["植民地・保護国・租借地・勢力圏","独立国・自治領・国際連盟","共和国・連邦・共同体","中立地帯・非武装地帯・自由都市"],c:0,e:"世界の広い地域が列強の植民地、保護国、租借地、勢力圏として組み込まれた。"}
+
+];
+let questions=[], answers={}, graded=false;
+const setup=document.getElementById('setup'), quiz=document.getElementById('quiz');
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+document.getElementById('start').onclick=()=>{
+ const n=Number(document.getElementById('count').value);
+ questions=shuffle(bank).slice(0,n); answers={}; graded=false;
+ setup.hidden=true; quiz.hidden=false; render();
+};
+function render(){
+ quiz.innerHTML='';
+ const progress=document.createElement('p'); progress.className='muted';
+ progress.textContent=`回答済み：${Object.keys(answers).length}/${questions.length}問`;quiz.append(progress);
+ questions.forEach((q,i)=>{
+  const card=document.createElement('section');card.className='card';
+  const heading=document.createElement('b');heading.textContent=`第${i+1}問`;card.append(heading);
+  const p=document.createElement('p');p.textContent=q.q;card.append(p);
+  q.a.forEach((choice,j)=>{
+   const lab=document.createElement('label');lab.className='option';
+   const radio=document.createElement('input');radio.type='radio';radio.name='q'+i;radio.value=j;
+   radio.checked=answers[i]===j;radio.disabled=graded;
+   radio.onchange=()=>{answers[i]=j;render()};
+   lab.append(radio,document.createTextNode(' '+['①','②','③','④'][j]+' '+choice));card.append(lab);
+  });
+  if(graded){
+   const detail=document.createElement('p');detail.className=answers[i]===q.c?'good':'bad';
+   detail.textContent=(answers[i]===q.c?'正解！':'不正解。正解：'+['①','②','③','④'][q.c])+' '+q.e;card.append(detail);
+  }
+  quiz.append(card);
+ });
+ if(graded){
+  const score=questions.filter((q,i)=>answers[i]===q.c).length;
+  const result=document.createElement('p');result.className='result';result.textContent=`結果：${score}/${questions.length}点`;quiz.append(result);
+ }
+ const actions=document.createElement('div');actions.className='actions';
+ if(!graded){
+  const submit=document.createElement('button');submit.textContent='採点する';submit.disabled=Object.keys(answers).length!==questions.length;
+  submit.onclick=()=>{graded=true;render();window.scrollTo(0,0)};actions.append(submit);
+ }else{
+  const again=document.createElement('button');again.textContent='もう一度挑戦';again.onclick=()=>{quiz.hidden=true;setup.hidden=false};actions.append(again);
+ }
+ quiz.append(actions);
+}
+</script>
+</body></html>
